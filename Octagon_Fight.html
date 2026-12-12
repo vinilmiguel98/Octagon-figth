@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Octagon Fight</title>
+<meta name="claude:search" content="Jogo original de carreira de MMA com 11 divisões masculinas e femininas e elenco fictício. Você cria um lutador com nome e apelido, escolhe estilo, categoria, treino, tipo de adversários e plano de luta, e avança de dois em dois anos até o cinturão. Visual escuro com vermelho.">
+<style>
+
+:root{
+  --bg:#090b10;--fg:#f4f5f7;--card:#151923;--acc:#e32636;--mut:#303746;
+  --gold:#e7b94c;--ok:#35c879;--danger:#ff5364;color-scheme:dark;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{
+ margin:0;min-height:100vh;background:
+ radial-gradient(ellipse at 50% -15%,rgba(227,38,54,.22),transparent 48%),
+ linear-gradient(180deg,#0b0e15 0%,#090b10 100%);
+ color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ display:flex;justify-content:center
+}
+#app{width:100%;max-width:560px;padding:18px 15px calc(36px + env(safe-area-inset-bottom,0px))}
+h1{margin:0 0 5px;font-size:29px;line-height:1.1;font-weight:900;letter-spacing:-.8px}
+h1:before{content:"";display:inline-block;width:5px;height:25px;background:var(--acc);margin-right:9px;border-radius:4px;vertical-align:-3px}
+h2{margin:0 0 7px;font-size:20px;font-weight:850;letter-spacing:-.3px}
+p{line-height:1.45}
+.sub,.small{color:#aab2c1;font-size:13px}
+.card{
+ background:linear-gradient(145deg,rgba(27,33,46,.98),rgba(17,21,30,.98));
+ border:1px solid #2a3140;border-radius:17px;padding:16px;margin:12px 0;
+ box-shadow:0 10px 28px rgba(0,0,0,.20)
+}
+label{display:block;font-size:12px;font-weight:750;letter-spacing:.5px;text-transform:uppercase;color:#aab2c1;margin:14px 0 6px}
+input,select{
+ width:100%;padding:13px 14px;border-radius:11px;border:1px solid #3a4354;
+ background:#0d1119;color:var(--fg);font:inherit;font-size:16px;outline:none
+}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(227,38,54,.15)}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;text-align:center;margin:12px 0}
+.hud div{background:#171d28;border:1px solid #2a3140;border-radius:12px;padding:10px 3px}
+.hud b{display:block;font-size:15px;color:#fff}.hud span{font-size:10px;color:#aab2c1}
+.st{display:grid;grid-template-columns:78px 1fr 30px;align-items:center;gap:8px;font-size:12px;margin:8px 0}
+.bar{height:9px;border-radius:9px;background:#303746;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a91426,#ff4758);border-radius:9px}
+.opt{
+ display:block;width:100%;text-align:left;background:linear-gradient(145deg,#1a202c,#121722);
+ border:1px solid #343d4e;border-radius:13px;padding:14px;margin:9px 0;color:inherit;
+ font:inherit;cursor:pointer;transition:border-color .15s,transform .15s
+}
+.opt:active{border-color:var(--acc);transform:scale(.99)}
+.opt b{display:block;font-size:15px}.opt span{display:block;font-size:12px;color:#aab2c1;margin-top:4px}
+.btn{
+ background:linear-gradient(100deg,#b91629,#ed3345);color:#fff;border:0;border-radius:13px;
+ padding:14px 20px;font-size:15px;font-weight:850;letter-spacing:.2px;width:100%;margin-top:12px;
+ cursor:pointer;box-shadow:0 8px 20px rgba(227,38,54,.18)
+}
+.btn:disabled{opacity:.45;box-shadow:none}
+.ghost{background:transparent;color:var(--fg);border:1px solid #414b5d;box-shadow:none}
+.tr{color:var(--gold);font-weight:800;margin:7px 0}.ok{color:var(--ok);font-weight:800}.bad{color:var(--danger);font-weight:800}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #303746;font-size:13px}
+.row b{text-align:right;color:#fff}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:7px 4px;text-align:center;border-bottom:1px solid #303746}th{color:#aab2c1}
+details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#c4cad4}
+#app>p.sub{margin-top:4px;margin-bottom:16px}
+.ad-slot{
+ margin:16px 0 8px;min-height:54px;border:1px dashed #424b5c;border-radius:12px;
+ display:flex;align-items:center;justify-content:center;color:#788294;font-size:10px;
+ letter-spacing:1px;text-transform:uppercase;background:rgba(18,23,33,.55)
+}
+.brandline{display:flex;align-items:center;gap:9px;margin-bottom:14px;color:#aab2c1;font-size:10px;letter-spacing:2px;font-weight:900}
+.brandline .mark{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:white;font-size:17px}
+@media(min-width:480px){#app{padding-left:20px;padding-right:20px}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var R=Math.random,rn=function(a,b){return a+Math.floor(R()*(b-a+1))},cl=function(x,a,b){return Math.max(a,Math.min(b,x))};
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var CN=["Peso-mosca","Peso-galo","Peso-pena","Peso-leve","Peso meio-médio","Peso-médio","Peso meio-pesado","Peso-pesado","Peso-palha feminino","Peso-mosca feminino","Peso-galo feminino"];
+var RK=[
+"Davi Nascimento S|Tomasz Lewin W|Ibrahim Faye J|Andrés Villalba S|Jace Holloran J|Viktor Hadžić S|Nurlan Abdi W|Rhys Penhallow S|Lazar Vuković J|Ahmet Bozkurt S|Anton Reznik W|Tobias Hale S|Rodrigo Pavão S|Eddie Okafor J|Maeve Collins S|Isabela Torres W",
+"Caleb Strand S|Dmitri Orlov W|Kofi Mensah S|Thiago Brandão J|Santi Oyarzún S|Omar Sedki W|Bruno Telles S|Joel Whitlock S|Kenzo Fujimoto J|Idris Bakare S|Cole Brannigan W|Hana Kuroda S|Sofia Ramirez W|Mina Aoki J|Nadia Volkova S|Kiara Ellison J",
+"Hugo Brandt W|Colt Mercer S|Gabriel Lacerda S|Mitchell Crane J|Declan Rourke S|Mateo Quiroga W|Leandro Siqueira S|Magnus Dahl W|Zurab Katsarava J|Larissa Prado S|Dara Nwosu J|Tessa Brightwell S|Camila Duarte W|Yelena Marchuk S|Enzo Ribeiro J|Hiro Tanaka S",
+"Rhys Penhallow W|Lazar Vuković S|Ahmet Bozkurt W|Anton Reznik J|Tobias Hale S|Rodrigo Pavão J|Eddie Okafor S|Maeve Collins W|Isabela Torres S|Lucía Ferreyra J|Brynn Hallett S|Ayesha Rahman W|Malik Johnson S|Caio Monteiro S|Ravi Singh J|Luca Moretti S",
+"Joel Whitlock J|Kenzo Fujimoto S|Idris Bakare W|Cole Brannigan S|Hana Kuroda J|Sofia Ramirez S|Mina Aoki W|Nadia Volkova S|Kiara Ellison S|Noah Bennett J|Pavel Sokolov S|Adrian Costa W|Theo Martins S|Nico Alvarez W|Sami Rahman J|Iker Navarro S",
+"Magnus Dahl S|Zurab Katsarava W|Larissa Prado S|Dara Nwosu S|Tessa Brightwell J|Camila Duarte S|Yelena Marchuk W|Enzo Ribeiro S|Hiro Tanaka W|Milan Petrov J|Omar Haddad S|Andre Walker J|Felix Bauer S|Yuri Sato W|Anton Volkov S|Mateo Cruz J",
+"Maeve Collins S|Isabela Torres W|Lucía Ferreyra S|Brynn Hallett W|Ayesha Rahman J|Malik Johnson S|Caio Monteiro J|Ravi Singh S|Luca Moretti W|Breno Carvalho S|Dante Reyes J|Marco Silva S|Ruan Oliveira W|Artem Ivanov S|Tariq Hassan S|Victor Lima J",
+"Nadia Volkova S|Kiara Ellison J|Noah Bennett S|Pavel Sokolov W|Adrian Costa S|Theo Martins J|Nico Alvarez S|Sami Rahman W|Iker Navarro S|Darius Cole S|Jin Park J|Leo Ferreira S|Ben Carter W|Maksim Kovac S|Gabriel Rocha W|Jordan King J",
+"Enzo Ribeiro J|Hiro Tanaka S|Milan Petrov W|Omar Haddad S|Andre Walker S|Felix Bauer J|Yuri Sato S|Anton Volkov W|Mateo Cruz S|Samuel Brooks W|Rafael Nunes J|Akira Ito S|Emil Novak J|Lucas Azevedo S|Kenji Watanabe W|Alex Duarte S",
+"Ravi Singh J|Luca Moretti S|Breno Carvalho W|Dante Reyes S|Marco Silva W|Ruan Oliveira J|Artem Ivanov S|Tariq Hassan J|Victor Lima S|Cesar Mendes W|Diego Paredes S|Marek Zielinski J|Miguel Torres S|Bruno Costa W|Ethan Moore S|Renan Lopes S",
+"Sami Rahman J|Iker Navarro S|Darius Cole J|Jin Park S|Leo Ferreira W|Ben Carter S|Maksim Kovac J|Gabriel Rocha S|Jordan King W|Pedro Alves S|Ivan Petrovic S|Nolan Price J|Fábio Santos S|Sergio Ramos W|Elias Okoro S|Lucian Marek W"];
+var IN=["Kaito Moriyama S|Davi Nascimento W|Elias Okoro J|Tomasz Lewin S|Rafa Quispe J","Lucian Marek S|Ibrahim Faye W|Caleb Strand S|Yuto Hanabusa J|Andrés Villalba S","Dmitri Orlov W|Marlon Teixeira S|Jace Holloran S|Kofi Mensah J|Hugo Brandt S","Viktor Hadžić W|Thiago Brandão J|Colt Mercer S|Nurlan Abdi S|Santi Oyarzún W","Gabriel Lacerda S|Rhys Penhallow W|Omar Sedki J|Mitchell Crane S|Lazar Vuković W","Bruno Telles S|Declan Rourke S|Ahmet Bozkurt W|Joel Whitlock J|Mateo Quiroga S","Anton Reznik S|Kenzo Fujimoto S|Leandro Siqueira J|Tobias Hale S|Idris Bakare W","Magnus Dahl W|Rodrigo Pavão S|Cole Brannigan S|Zurab Katsarava J|Eddie Okafor S","Hana Kuroda J|Larissa Prado J|Maeve Collins S|Sofia Ramirez S|Dara Nwosu W","Isabela Torres S|Mina Aoki J|Tessa Brightwell W|Lucía Ferreyra S|Nadia Volkova J","Camila Duarte J|Brynn Hallett S|Kiara Ellison W|Yelena Marchuk S|Ayesha Rahman J"];
+var ST=[["🥊 Striker (trocação)","S",[70,50,60,60]],["🤼 Wrestler (queda e controle)","W",[52,70,62,56]],["🥋 Jiu-jitsu (finalização)","J",[52,70,58,60]],["⚖️ Equilibrado","B",[62,62,62,62]]];
+var SL={S:"Striker",W:"Wrestler",J:"Jiu-jitsu",B:"Equilibrado"};
+var CP=[["🥊 Boxe e Muay Thai","str"],["🤼 Wrestling e jiu-jitsu","grp"],["🫁 Cardio e condicionamento","car"],["🛡️ Defesa e queixo","def"],["⚖️ Treino equilibrado",null]];
+var AM=[["🛡️ Cautelosa","5 ou 6 lutas em 2 anos contra adversários de ranking parecido. Mais bolsas somadas, mas subida lenta."],["⚖️ Equilibrada","4 lutas em 2 anos, enfrentando quem está logo acima."],["🔥 Ambiciosa","3 lutas em 2 anos contra os mais bem ranqueados. Bolsas maiores e chance de cinturão, mas risco alto."]];
+var PL=[["🥊 Trocar em pé","str","KO/TKO"],["🤼 Levar para o chão","grp","Finalização"],["⚡ Pressão e ritmo alto","car","TKO"]];
+var FN=["Lucas","Rafael","Diego","Marcus","Tyler","Ivan","Kenji","Samir","Mateus","Jake"],LN=["Silva","Costa","Novak","Reyes","Hughes","Petrov","Tanaka","Cruz","Santos","Miller"];
+var NAT=[["Brasil","🇧🇷"],["Estados Unidos","🇺🇸"],["México","🇲🇽"],["Canadá","🇨🇦"],["Argentina","🇦🇷"],["Colômbia","🇨🇴"],["Chile","🇨🇱"],["Cuba","🇨🇺"],["Reino Unido","🇬🇧"],["Irlanda","🇮🇪"],["França","🇫🇷"],["Espanha","🇪🇸"],["Portugal","🇵🇹"],["Itália","🇮🇹"],["Alemanha","🇩🇪"],["Holanda","🇳🇱"],["Polônia","🇵🇱"],["Rússia","🇷🇺"],["Geórgia","🇬🇪"],["Japão","🇯🇵"],["China","🇨🇳"],["Coreia do Sul","🇰🇷"],["Tailândia","🇹🇭"],["Filipinas","🇵🇭"],["Cazaquistão","🇰🇿"],["Índia","🇮🇳"],["Austrália","🇦🇺"],["Nova Zelândia","🇳🇿"]];
+var GR=[["América",0,8],["Europa",8,19],["Ásia",19,26],["Oceania",26,28]];
+function NT(){return GR.map(function(g){var o="<optgroup label='"+g[0]+"'>";for(var i=g[1];i<g[2];i++)o+="<option value='"+i+"'>"+NAT[i][1]+" "+NAT[i][0]+"</option>";return o+"</optgroup>"}).join("")}
+var s,app=document.getElementById("app");
+function money(n){return "US$ "+Math.round(n).toLocaleString("pt-BR")}
+function age(){return 22+Math.floor(s.t/12)}
+function ovr(){return Math.round((s.str+s.grp+s.car+s.def)/4)}
+function pl(p){return p==1?"🏆 Campeão":p<=16?"#"+(p-1):p<=21?"Fora do ranking":"Regional"}
+function lst(){return (RK[s.cls]+"|"+IN[s.cls]).split("|").map(function(x){return{n:x.slice(0,-2),sty:x.slice(-1)}})}
+function nm(){return esc(s.nm)+(s.nk?" “"+esc(s.nk)+"”":"")}
+function create(){var h="<div class='brandline'><span class='mark'>O</span><span>OCTAGON FIGHT • MODO CARREIRA</span></div><h1>Octagon Fight</h1><p class='sub'>Crie seu lutador e construa uma carreira até o topo do MMA. Cada divisão tem um elenco original de lutadores fictícios. Atributos, rankings e resultados fazem parte da simulação.</p><div class='card'><label>Nome</label><input id='nm' maxlength='24' placeholder='Seu nome'><label>Apelido</label><input id='nk' maxlength='20' placeholder='Ex.: Trovão'><label>Nacionalidade</label><select id='nt'>"+NT()+"</select><label>Estilo de luta</label><select id='st'>";
+ST.forEach(function(x,i){h+="<option value='"+i+"'>"+x[0]+"</option>"});
+h+="</select><label>Categoria</label><select id='cl'>";CN.forEach(function(x,i){h+="<option value='"+i+"'>"+x+"</option>"});
+app.innerHTML=h+"</select><button class='btn' onclick='go()'>Começar carreira</button></div>"}
+function go(){var g=function(i){return document.getElementById(i).value},st=+g("st"),a=ST[st][2];
+s={nm:g("nm").trim().slice(0,24)||"Lutador",nk:g("nk").trim().slice(0,20),nt:+g("nt"),sty:ST[st][1],cls:+g("cl"),str:a[0],grp:a[1],car:a[2],def:a[3],t:0,year:2027,pr:22,wins:0,streak:0,skip:0,money:40000,earn:0,spent:0,sel:{},titles:0,defs:0,best:99,rec:{w:0,l:0,ko:0,sub:0,dec:0},blocks:[]};camp()}
+function head(){var b=function(l,k){return "<div class='st'><span>"+l+"</span><div class='bar'><i style='width:"+(s[k]-30)/69*100+"%'></i></div><b>"+Math.round(s[k])+"</b></div>"};
+return "<div class='card'><h2>"+NAT[s.nt][1]+" "+nm()+"</h2><div class='small'>"+NAT[s.nt][0]+" · "+SL[s.sty]+" · "+CN[s.cls]+" · "+age()+" anos · "+s.year+"</div><div style='margin-top:8px'>"+b("Striking","str")+b("Grappling","grp")+b("Cardio","car")+b("Defesa","def")+"</div></div><div class='hud'><div><b>"+s.rec.w+"-"+s.rec.l+"</b><span>Cartel</span></div><div><b>"+ovr()+"</b><span>Overall</span></div><div><b>"+pl(s.pr)+"</b><span>Ranking</span></div><div><b>"+money(s.money).replace("US$ ","$")+"</b><span>Saldo</span></div></div>"}
+function camp(keep){var t=tot(),ok=t<=s.money,h=head()+"<h2 style='margin-top:16px'>Treino dos próximos 2 anos</h2><p class='sub'>Temporadas "+s.year+"–"+(s.year+1)+". Escolha até 2 treinos e pague com o seu saldo. Os atributos treinados sobem e os outros caem um pouco. O treino do seu estilo é mais barato.</p>";
+CP.slice(0,4).forEach(function(c){var k=c[1],on=s.sel[k];h+="<button class='opt' style='border-color:"+(on?"var(--acc)":"var(--mut)")+"' onclick=\"tg('"+k+"')\"><b>"+(on?"✅ ":"")+c[0]+"</b><span>"+money(cost(k))+(s.sty!="B"&&k==main()?" · mais barato para o seu estilo":"")+"</span></button>"});h+="<div class='card'><div class='row'><span>Total do treino</span><b>"+money(t)+"</b></div><div class='row'><span>Seu saldo</span><b>"+money(s.money)+"</b></div>"+(s.warn?"<div class='bad'>Máximo de 2 treinos por ciclo.</div>":"")+(ok?"":"<div class='bad'>Saldo insuficiente.</div>")+"</div><button class='btn' "+(ok?"":"disabled style='opacity:.5'")+" onclick='train()'>"+(t?"Pagar e treinar":"Seguir sem treinar")+"</button>";
+h+="<details><summary>Mudar de categoria</summary>";CN.forEach(function(c,i){if(i!=s.cls)h+="<button class='opt' onclick='chg("+i+")'><b>"+c+"</b><span>Você cai no ranking e perde um pouco de cardio na adaptação.</span></button>"});
+app.innerHTML=h+"</details><button class='btn ghost' onclick='fim()'>Aposentar agora</button>";if(!keep)window.scrollTo(0,0)}
+function chg(i){s.cls=i;s.car=Math.max(30,s.car-2);if(s.pr<=21)s.pr=Math.min(21,s.pr+3);camp()}
+function main(){return s.sty=="S"?"str":s.sty=="B"?"":"grp"}
+function cost(k){return Math.round(20000*Math.pow(1.08,ovr()-55)*(s.sty=="B"?1.2:k==main()?1:1.6)/500)*500}
+function tot(){var t=0;["str","grp","car","def"].forEach(function(k){if(s.sel[k])t+=cost(k)});return t}
+function tg(k){var c=0;["str","grp","car","def"].forEach(function(x){if(s.sel[x])c++});if(!s.sel[k]&&c>=2){s.warn=1;camp(1);return}s.warn=0;s.sel[k]=!s.sel[k];camp(1)}
+function train(){var g=Math.max(1,rn(4,7)+(age()>=24&&age()<=32?1:0)-(age()>34?3:0)),t=tot(),n=[];s.warn=0;s.money-=t;s.spent+=t;
+var c0=["str","grp","car","def"].filter(function(k){return s.sel[k]}).length;["str","grp","car","def"].forEach(function(k){if(s.sel[k]){s[k]=cl(s[k]+g+rn(-1,1),30,99);n.push(CP.filter(function(c){return c[1]==k})[0][0])}else if(c0)s[k]=cl(s[k]-rn(0,c0>1?2:1),30,99)});
+s.tr=n.length?n.join(", ")+" (−"+money(t)+")":"Sem treino pago";s.sel={};amb()}
+function amb(){var h=head()+"<h2 style='margin-top:16px'>Que lutas buscar?</h2><p class='sub'>Define o nível dos adversários e quantas lutas você faz nos próximos 2 anos."+(s.pr==1?" Como campeão, você fará 3 lutas.":"")+"</p>";
+AM.forEach(function(a,i){h+="<button class='opt' onclick='s.am="+i+";plan()'><b>"+a[0]+"</b><span>"+a[1]+"</span></button>"});
+app.innerHTML=h;window.scrollTo(0,0)}
+function plan(){var h=head()+"<h2 style='margin-top:16px'>Forma de lutar</h2><p class='sub'>Seu plano de luta para as lutas deste ciclo.</p>";
+PL.forEach(function(p,j){h+="<button class='opt' onclick='run("+j+")'><b>"+p[0]+"</b></button>"});
+app.innerHTML=h;window.scrollTo(0,0)}
+function fin(o){var v=o.ov;o.str=v;o.grp=v;o.car=v;o.def=v;if(o.sty=="S"){o.str+=6;o.grp-=7}else if(o.sty=="W"){o.grp+=6;o.str-=6}else{o.grp+=7;o.str-=7;o.def-=2}}
+function mk(pos){var f=lst()[pos-1],o={pos:pos,n:f.n,sty:f.sty,ov:86-(pos-1)*1.2};fin(o);o.pu=(30000+(22-pos)*60000)*(pos==1?3:1);return o}
+function mkP(){var o={pos:0,n:FN[rn(0,9)]+" "+LN[rn(0,9)],sty:"SWJ".charAt(rn(0,2)),ov:cl(ovr()+rn(-5,5),40,90)};fin(o);o.pu=6000+rn(0,3000);return o}
+function pickOpp(){if(s.pr>21)return mkP();return mk(s.pr==1?rn(2,5):Math.max(1,s.pr-[1,2,4][s.am]))}
+function sim(o,pj){var P=PL[pj],rd=(o.pos==1||s.pr==1)?5:3,sc=0,r,d;
+for(r=0;r<rd;r++){d=(s[P[1]]-o[P[1]])*.6+(s.def-o.def)*.15+r*(s.car-o.car)*.08+rn(-10,10);
+if(d>16&&R()<.3+(d-16)*.02)return{w:1,h:P[2]+" R"+(r+1)};
+if(d<-16&&R()<.3+(-d-16)*.02)return{w:0,h:(o.sty=="J"?"Finalização":o.sty=="S"?"KO/TKO":"TKO")+" R"+(r+1)};
+sc+=d}
+return{w:sc>0,h:"Decisão "+(Math.abs(sc)>rd*8?"unânime":"dividida")}}
+function run(pj){var b={y:s.year+"–"+(s.year+1),a:age(),p0:s.pr,f:[],n:[],m:0,w:0,l:0},nf=s.pr==1?3:[rn(5,6),4,3][s.am],i,o,r,rc=s.rec;
+for(i=0;i<nf;i++){
+if(s.skip){s.skip=0;b.n.push("🤕 Uma luta foi cancelada por recuperação do nocaute.");continue}
+o=pickOpp();var ti=(o.pos==1||s.pr==1),yr=s.year+Math.floor(i*2/nf);r=sim(o,pj);var pu=o.pu*(r.w?1.5:1);s.money+=pu;s.earn+=pu;b.m+=pu;
+if(r.w){rc.w++;b.w++;s.streak=0;var c=r.h.charAt(0);if(c=="F")rc.sub++;else if(c=="D")rc.dec++;else rc.ko++;
+if(o.pos==0){s.wins++;if(s.wins>=2&&s.pr>21){s.pr=21;b.n.push("📝 Você entrou para a liga Octagon Fight!")}}
+else{if(s.pr==1&&o.pos!=1){s.defs++;b.n.push("🛡️ Defesa de cinturão contra "+o.n+".")}
+if(o.pos<s.pr){s.pr=o.pos;if(o.pos==1){s.titles++;b.n.push("🏆 VOCÊ É O CAMPEÃO!")}}}}
+else{rc.l++;b.l++;s.streak++;
+if(s.pr==1){s.pr=2;b.n.push("Você perdeu o cinturão.")}else if(s.pr<=21)s.pr=Math.min(21,s.pr+1);
+if(r.h.indexOf("KO")==0){s.def=Math.max(30,s.def-2);s.skip=1;b.n.push("🤕 Nocaute: queixo abalado.")}}
+if(s.pr<s.best)s.best=s.pr;
+b.f.push({o:o.n,p:o.pos?pl(o.pos):"Regional",w:r.w,h:r.h,y:yr,ti:ti})}
+s.t+=24;s.year+=2;
+if(age()>=33){var d=age()>=37?[1,4]:[0,3];["str","grp","car","def"].forEach(function(k){s[k]=Math.max(30,s[k]-rn(d[0],d[1]))});b.n.push("⏳ A idade pesa: seus atributos caíram.")}
+b.p1=s.pr;b.t=s.tr;b.o=ovr();s.blocks.push(b);s.over=age()>=42||s.streak>=4;
+var h=head()+"<div class='card'><h2>Temporadas "+b.y+"</h2><div class='small'>Treino: "+b.t+" · Lutas: "+AM[s.am][0]+" · "+PL[pj][0]+"</div><div style='margin:10px 0'>";
+b.f.forEach(function(x){h+="<div class='row'><span><span class='small'>"+x.y+"</span> "+(x.ti?"🏆 ":"")+(x.w?"<span class='ok'>V</span>":"<span class='bad'>D</span>")+" "+esc(x.o)+" <span class='small'>("+x.p+")</span></span><b>"+x.h+"</b></div>"});
+h+="</div>";b.n.forEach(function(x){h+="<div class='"+(x.indexOf("🏆")==0?"tr":"small")+"'>"+x+"</div>"});
+h+="<div class='row'><span>Cartel do período ("+(b.w+b.l)+" lutas)</span><b>"+b.w+"-"+b.l+"</b></div><div class='row'><span>Ranking</span><b>"+pl(b.p0)+" → "+pl(b.p1)+"</b></div><div class='row'><span>Ganhos nas lutas</span><b>"+money(b.m)+"</b></div><div class='row'><span>Saldo atual</span><b>"+money(s.money)+"</b></div></div>";
+if(s.over)h+="<div class='card'>"+(s.streak>=4?"Quatro derrotas seguidas: o Octagon Fight não renovou seu contrato.":"Aos "+age()+" anos, chegou a hora de pendurar as luvas.")+"</div>";
+app.innerHTML=h+"<button class='btn' onclick='"+(s.over?"fim()":"camp()")+"'>"+(s.over?"Ver carreira":"Próximos 2 anos")+"</button>";window.scrollTo(0,0)}
+function gt(){var w=s.rec.w;if(w>=28&&s.defs>=8)return "<div class='card' style='text-align:center;border:3px solid var(--gold)'><div style='font-size:44px'>🐐</div><h2 class='tr'>O GOAT DO Octagon Fight</h2><div class='small'>"+nm()+" encerrou a carreira com "+w+" vitórias, "+s.titles+" conquista(s) de cinturão e "+s.defs+" defesas. Ninguém na história do octógono chegou perto: seu nome está ao lado dos maiores de todos os tempos.</div></div>";if(w>=20&&s.defs>=4&&s.titles)return "<div class='card' style='text-align:center;border:2px solid var(--gold)'><div style='font-size:36px'>🏅</div><h2 class='tr'>Lenda do Octagon Fight</h2><div class='small'>Carreira dominante, com "+w+" vitórias e "+s.defs+" defesas de cinturão. Faltou pouco para ser o GOAT.</div></div>";return ""}
+function fim(){var r=s.rec,h="<h1>🏁 Fim de carreira</h1><div class='card'><h2>"+NAT[s.nt][1]+" "+nm()+"</h2><div class='small'>"+NAT[s.nt][0]+" · "+CN[s.cls]+" · aposentado aos "+age()+" anos"+(s.titles?" · ex-campeão 👑":"")+"</div></div><div class='card'>";
+h=h.replace("</div></div><div class='card'>","</div></div>"+gt()+"<div class='card'>");var rows=[["Cartel (no Octagon Fight e regional)",r.w+"-"+r.l],["Vitórias por KO/TKO",r.ko],["Vitórias por finalização",r.sub],["Vitórias por decisão",r.dec],["Títulos conquistados",s.titles],["Defesas de cinturão",s.defs],["Melhor ranking",s.best<=22?pl(s.best):"—"],["Ganhos nas lutas",money(s.earn)],["Gasto com treinos",money(s.spent)]];
+rows.forEach(function(x){h+="<div class='row'><span>"+x[0]+"</span><b>"+x[1]+"</b></div>"});
+h+="</div><div class='card sc'><h2>Ciclos de 2 anos</h2><table><tr><th>Temporadas</th><th>Idade</th><th>OVR</th><th>Cartel</th><th>Ranking final</th></tr>";
+s.blocks.forEach(function(b){h+="<tr><td>"+b.y+"</td><td>"+b.a+"</td><td>"+b.o+"</td><td>"+b.w+"-"+b.l+"</td><td>"+pl(b.p1)+"</td></tr>"});
+var af="<details class='card'><summary>Todas as lutas ("+(r.w+r.l)+")</summary><div class='sc'><table><tr><th>Ano</th><th>Adversário</th><th>Res.</th><th>Como</th></tr>";s.blocks.forEach(function(b){b.f.forEach(function(x){af+="<tr><td>"+x.y+"</td><td style='text-align:left'>"+(x.ti?"🏆 ":"")+esc(x.o)+"</td><td>"+(x.w?"V":"D")+"</td><td>"+x.h+"</td></tr>"})});app.innerHTML=h+"</table></div>"+af+"</table></div></details><button class='btn' onclick='create()'>Nova carreira</button>";window.scrollTo(0,0)}
+create();
+</script>
+
+<script>
+(function(){
+  const KEY="octagon_fight_save_v1";
+  function save(){try{if(typeof s!=="undefined"&&s) localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+  function saved(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+  function wrap(name){const old=window[name];if(typeof old!=="function")return;window[name]=function(){
+    const out=old.apply(this,arguments);save();return out;
+  };}
+  ["go","train","run","chg"].forEach(wrap);
+  // Preserve the current career after training selections and between screens.
+  const oldTg=window.tg;
+  if(typeof oldTg==="function")window.tg=function(){const r=oldTg.apply(this,arguments);save();return r;};
+  const oldCreate=window.create;
+  if(typeof oldCreate==="function")window.create=function(){
+    const r=oldCreate.apply(this,arguments);
+    const data=saved();
+    if(data){
+      const box=document.createElement("div");
+      box.className="card";
+      box.innerHTML="<b>Você tem uma carreira salva</b><p class='small'>Continue de onde parou ou comece uma nova trajetória.</p><button class='btn' id='resumeCareer'>Continuar carreira</button><button class='btn ghost' id='deleteCareer'>Apagar salvamento</button>";
+      const app=document.getElementById("app");
+      app.appendChild(box);
+      document.getElementById("resumeCareer").onclick=function(){window.s=data;camp();};
+      document.getElementById("deleteCareer").onclick=function(){localStorage.removeItem(KEY);box.remove();};
+    }
+    return r;
+  };
+  // Save at safe transition points even if the player leaves the app.
+  document.addEventListener("visibilitychange",save);
+  window.addEventListener("pagehide",save);
+  // Re-render the start screen after installing the resume-career control.
+  if(typeof window.create==="function") window.create();
+})();
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+}
+</script>
+</body>
+
+</html>
