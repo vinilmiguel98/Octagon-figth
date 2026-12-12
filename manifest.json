@@ -1,0 +1,12 @@
+{
+  "id": "/octagon-fight/",
+  "name": "Octagon Fight",
+  "short_name": "Octagon Fight",
+  "description": "Jogo de carreira e simulação de MMA.",
+  "start_url": "/octagon-fight/",
+  "scope": "/octagon-fight/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#c00000"
+}
